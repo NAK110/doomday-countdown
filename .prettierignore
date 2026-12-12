@@ -1,0 +1,8 @@
+.next
+node_modules
+pnpm-lock.yaml
+skills-lock.json
+.claude
+next-env.d.ts
+playwright-report
+test-results

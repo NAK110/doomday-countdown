@@ -1,0 +1,98 @@
+@import '@ui-sdk/core/layer.css';
+@import 'tailwindcss';
+@import '@ui-sdk/core/web.css' layer(components);
+
+@theme inline {
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  background: #020503;
+  color: #f4f7f4;
+}
+
+[data-theme] {
+  --hue: 135;
+  --depth: 1;
+  --richness: 1;
+  --accent: oklch(0.85 0.17 var(--hue));
+  --ui-primary: var(--accent);
+  --ui-primary-foreground: oklch(0.18 0.04 var(--hue));
+  --ui-background: oklch(0.16 0.02 var(--hue));
+  --ui-ring: var(--accent);
+  --ui-ring-border: var(--accent);
+}
+
+[data-theme='red'] {
+  --hue: 25;
+  --depth: 0.74;
+  --richness: 1.7;
+  --accent: oklch(0.7 0.2 var(--hue));
+}
+
+[data-theme='blue'] {
+  --hue: 240;
+}
+
+[data-theme='gold'] {
+  --hue: 85;
+}
+
+[data-slot='segmented-control-item'][data-checked],
+[data-slot='toggle'][data-pressed] {
+  background: var(--ui-primary);
+  color: var(--ui-primary-foreground);
+}
+
+/* The button pulls itself 28px into the input but is 24px wide, which left the input 4px too wide */
+[data-slot='date-picker-trigger'] {
+  margin-inline-end: 4px;
+}
+
+[data-slot='drawer-content'] {
+  width: min(24rem, 100vw);
+}
+
+.glow {
+  text-shadow:
+    0 0 1.5rem oklch(0.05 0.02 var(--hue)),
+    0 0 0.4rem oklch(0.05 0.02 var(--hue));
+}
+
+.backlight {
+  animation: breathe 9s ease-in-out infinite;
+  transform-origin: 50% 37%;
+}
+
+.mote {
+  animation: drift linear infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.65;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(-160px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backlight,
+  .mote {
+    animation: none;
+  }
+}
