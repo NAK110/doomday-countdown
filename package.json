@@ -2,6 +2,16 @@
   "name": "doomday-countdown",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "author": {
+    "name": "NAK110",
+    "url": "https://github.com/NAK110"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NAK110/doomday-countdown.git"
+  },
+  "bugs": "https://github.com/NAK110/doomday-countdown/issues",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
