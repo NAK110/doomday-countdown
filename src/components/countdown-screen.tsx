@@ -46,6 +46,11 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
   const secondsLeft =
     countdown && now !== null ? Math.max(0, countdown.moment - now) : null;
   const atZero = secondsLeft === 0;
+  // * Someone else's End Message stays a surprise: the form must not show it before Zero
+  const hideEndMessage =
+    linked !== null &&
+    !atZero &&
+    (own === null || toQuery(own) !== toQuery(linked));
 
   const [soundOn, setSoundOn, unlockSound] = useClockSound(secondsLeft);
   const fullScreen = useFullScreen();
@@ -123,7 +128,14 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
                   Starting makes a new link. Links you already sent stay as they
                   were.
                 </DrawerDescription>
-                <Editor initial={countdown} onStart={start} />
+                <Editor
+                  initial={
+                    hideEndMessage
+                      ? { ...countdown, endMessage: '' }
+                      : countdown
+                  }
+                  onStart={start}
+                />
               </div>
             </DrawerContent>
           </Drawer>

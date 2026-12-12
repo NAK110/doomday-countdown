@@ -22,6 +22,24 @@ describe('Countdown Link', () => {
     expect(read(toQuery(party))).toEqual(party);
   });
 
+  test('keeps the End Message unreadable at a glance', () => {
+    const query = toQuery({ ...party, endMessage: 'Happy New Year' });
+    const params = new URLSearchParams(query);
+    expect(query).not.toContain('Happy');
+    expect(params.get('m')).toBe('SGFwcHkgTmV3IFllYXI');
+    expect(params.has('e')).toBe(false);
+  });
+
+  test('carries an End Message in any script', () => {
+    const endMessage = 'រីករាយ 🎉 ??>>';
+    const query = toQuery({ ...party, endMessage });
+    expect(read(query)?.endMessage).toBe(endMessage);
+  });
+
+  test('opens with no End Message when its code is damaged', () => {
+    expect(read('t=1798736400&m=%25%25')?.endMessage).toBe('');
+  });
+
   // ! Links already sent must keep opening (docs/adr/0001)
   test('still reads the published format', () => {
     expect(read('t=1798736400&h=Launch&e=Live&c=gold')).toEqual({

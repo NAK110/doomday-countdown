@@ -16,12 +16,29 @@ const cut = (text: string) => Array.from(text).slice(0, maxTextLength).join('');
 export const isTheme = (value: unknown): value is Theme =>
   themes.includes(value as Theme);
 
+// * Base64url stops the End Message being read off the link before Zero. It is not encryption
+const disguise = (text: string) =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(text)))
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replaceAll('=', '');
+
+function reveal(code: string) {
+  try {
+    const binary = atob(code.replaceAll('-', '+').replaceAll('_', '/'));
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return '';
+  }
+}
+
 // ! These keys are published in links people have sent: add keys, never rename them (docs/adr/0001)
 export function toQuery({ headline, moment, endMessage, theme }: Countdown) {
   return new URLSearchParams({
     t: String(moment),
     h: headline,
-    e: endMessage,
+    m: disguise(endMessage),
     c: theme,
   }).toString();
 }
@@ -36,11 +53,15 @@ export function fromQuery(params: URLSearchParams): Countdown | null {
     return null;
   }
   const theme = params.get('c');
+  const disguised = params.get('m');
+  // * Links sent before `m` carry the End Message as plain text in `e`
+  const endMessage =
+    disguised === null ? (params.get('e') ?? '') : reveal(disguised);
 
   return {
     moment,
     headline: cut(params.get('h') ?? ''),
-    endMessage: cut(params.get('e') ?? ''),
+    endMessage: cut(endMessage),
     theme: isTheme(theme) ? theme : 'green',
   };
 }

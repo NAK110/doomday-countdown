@@ -58,6 +58,26 @@ test('refuses a date in the past', async ({ page }) => {
   await expect(page.getByText('Pick a moment in the future.')).toBeVisible();
 });
 
+test('keeps the End Message out of the form until Zero', async ({ page }) => {
+  const field = page.getByRole('textbox', { name: 'End message' });
+  const close = page.getByRole('button', { name: 'Close' });
+
+  await page.goto('/?t=1900000000&h=Gift&e=A+bike');
+  await page.getByRole('button', { name: 'Create yours' }).click();
+  await expect(field).toHaveValue('');
+
+  await field.fill('A car');
+  await page.getByRole('button', { name: 'Start countdown' }).click();
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await expect(field).toHaveValue('A car');
+  await close.click();
+  expect(page.url()).not.toContain('car');
+
+  await page.goto('/?t=1600000000&h=Gift&e=A+bike');
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await expect(field).toHaveValue('A bike');
+});
+
 test('has sound on until it is turned off', async ({ page }) => {
   await page.goto('/');
   const sound = page.getByRole('button', { name: 'Sound' });
