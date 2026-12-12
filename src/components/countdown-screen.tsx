@@ -16,6 +16,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Clock } from '@/components/clock';
 import { Editor } from '@/components/editor';
+import { StartDoors } from '@/components/start-doors';
 import { useClockSound } from '@/hooks/use-clock-sound';
 import { useFullScreen } from '@/hooks/use-full-screen';
 import { useNow } from '@/hooks/use-now';
@@ -46,13 +47,23 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
   const secondsLeft =
     countdown && now !== null ? Math.max(0, countdown.moment - now) : null;
   const atZero = secondsLeft === 0;
-  // * Someone else's End Message stays a surprise: the form must not show it before Zero
-  const hideEndMessage =
+  // * Someone else's countdown before Zero is a surprise: hide its End Message, open it behind doors
+  const surprise =
     linked !== null &&
     !atZero &&
     (own === null || toQuery(own) !== toQuery(linked));
 
-  const [soundOn, setSoundOn, unlockSound] = useClockSound(secondsLeft);
+  const [soundOn, setSoundOn, unlockSound, soundStatus] =
+    useClockSound(secondsLeft);
+  const doors =
+    !surprise || soundStatus === 'playing'
+      ? null
+      : soundStatus === 'unknown'
+        ? 'waiting'
+        : soundStatus === 'blocked'
+          ? 'closed'
+          : 'open';
+  const covered = doors === 'waiting' || doors === 'closed';
   const fullScreen = useFullScreen();
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -84,8 +95,12 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
       className="relative flex min-h-dvh flex-col overflow-hidden"
     >
       {backdrop}
+      {doors && (
+        <StartDoors headline={countdown?.headline ?? ''} state={doors} />
+      )}
 
       <div
+        inert={covered}
         className={`absolute inset-x-0 top-0 z-10 flex flex-wrap justify-end gap-2 p-3 sm:p-5 ${
           fullScreen.active
             ? 'opacity-0 transition-opacity focus-within:opacity-100 hover:opacity-100'
@@ -130,9 +145,7 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
                 </DrawerDescription>
                 <Editor
                   initial={
-                    hideEndMessage
-                      ? { ...countdown, endMessage: '' }
-                      : countdown
+                    surprise ? { ...countdown, endMessage: '' } : countdown
                   }
                   onStart={start}
                 />
@@ -142,7 +155,10 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
         )}
       </div>
 
-      <div className="glow relative mt-auto flex flex-col items-center gap-5 px-3 pb-[14vh] text-center sm:gap-7">
+      <div
+        inert={covered}
+        className="glow relative mt-auto flex flex-col items-center gap-5 px-3 pb-[14vh] text-center sm:gap-7"
+      >
         <h1 className="min-h-[1.3em] max-w-4xl text-[clamp(1.3rem,4vw,2.75rem)] leading-snug font-semibold tracking-[0.04em] text-balance break-words uppercase">
           {text}
         </h1>

@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { fakeAutoplay } from './fake-autoplay';
 
 const errors: string[] = [];
 
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
+  await fakeAutoplay(page, 'blocked');
   errors.length = 0;
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => {
@@ -63,6 +65,7 @@ test('keeps the End Message out of the form until Zero', async ({ page }) => {
   const close = page.getByRole('button', { name: 'Close' });
 
   await page.goto('/?t=1900000000&h=Gift&e=A+bike');
+  await page.getByRole('button', { name: 'Open the doors' }).click();
   await page.getByRole('button', { name: 'Create yours' }).click();
   await expect(field).toHaveValue('');
 

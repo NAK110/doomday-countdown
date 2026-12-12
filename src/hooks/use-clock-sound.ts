@@ -9,11 +9,36 @@ export function useClockSound(secondsLeft: number | null) {
   } | null>(null);
   const previous = useRef<number | null>(null);
   const clicked = useRef(false);
+  const [status, setStatus] = useState<
+    'unknown' | 'playing' | 'blocked' | 'unlocked'
+  >('unknown');
 
   useEffect(() => {
     const context = new AudioContext();
     audio.current = { context, sound: createClockSound(context) };
-    return () => void context.close();
+
+    const onState = () => {
+      if (context.state !== 'running') return;
+      // * Audio that starts late, after we called it blocked, unlocks without a click
+      setStatus(now => {
+        if (now === 'unknown') return 'playing';
+        return now === 'blocked' ? 'unlocked' : now;
+      });
+    };
+    context.addEventListener('statechange', onState);
+    // ? No browser says outright that it blocked audio, so not running after a moment counts
+    const timer = setTimeout(() => {
+      setStatus(now => {
+        if (now !== 'unknown') return now;
+        return context.state === 'running' ? 'playing' : 'blocked';
+      });
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      context.removeEventListener('statechange', onState);
+      void context.close();
+    };
   }, []);
 
   useEffect(() => {
@@ -34,6 +59,7 @@ export function useClockSound(secondsLeft: number | null) {
   // * Browsers may block audio until a click, so `unlock` must run inside a click handler
   const unlock = () => {
     clicked.current = true;
+    setStatus(now => (now === 'playing' ? now : 'unlocked'));
     void audio.current?.context.resume();
   };
 
@@ -45,5 +71,5 @@ export function useClockSound(secondsLeft: number | null) {
     setEnabled(next);
   };
 
-  return [enabled, toggle, unlock] as const;
+  return [enabled, toggle, unlock, status] as const;
 }
