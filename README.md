@@ -43,3 +43,15 @@ pnpm test:e2e
 ```
 
 The art is drawn in code and the sounds are generated in the browser, so the project ships no image or audio files from anyone else.
+
+## Contribute
+
+Bug reports and pull requests are welcome. Open an [issue](https://github.com/NAK110/doomday-countdown/issues) before you start a large change. Run the checks above before you send a pull request.
+
+## Author
+
+Made by [NAK110](https://github.com/NAK110).
+
+## License
+
+[MIT](LICENSE). The ui-sdk skill in `.claude/skills/ui-sdk` is copied from [vercel-labs/ui](https://github.com/vercel-labs/ui) and keeps its [Apache 2.0 license](.claude/skills/ui-sdk/LICENSE).
