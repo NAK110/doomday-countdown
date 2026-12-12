@@ -11,7 +11,7 @@ import {
   DrawerTrigger,
 } from '@ui-sdk/react/drawer';
 import { Toggle } from '@ui-sdk/react/toggle';
-import { Link2, Maximize, Volume2, VolumeX, X } from 'lucide-react';
+import { CodeXml, Link2, Maximize, Volume2, VolumeX, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { Clock } from '@/components/clock';
@@ -23,6 +23,8 @@ import { useNow } from '@/hooks/use-now';
 import { remember, useRemembered } from '@/hooks/use-remembered';
 import { fromQuery, toQuery, type Countdown } from '@/lib/countdown';
 import { remaining } from '@/lib/remaining';
+
+const REPOSITORY = 'https://github.com/NAK110/doomday-countdown';
 
 // * Looks a day back so the default shows its End Message all of 1 January before moving on a year
 function newYear(now: number): Countdown {
@@ -107,6 +109,12 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
             : ''
         }`}
       >
+        <Button
+          render={<a href={REPOSITORY} target="_blank" rel="noreferrer" />}
+        >
+          <CodeXml aria-hidden />
+          <span className="max-sm:sr-only">GitHub</span>
+        </Button>
         <Toggle pressed={soundOn} onPressedChange={setSoundOn}>
           {soundOn ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
           <span className="max-sm:sr-only">Sound</span>

@@ -40,6 +40,16 @@ test('makes a countdown, keeps it, and shares it as a link', async ({
   await expect(heading).toHaveText('Launch day');
 });
 
+test('links to the source on GitHub', async ({ page }) => {
+  await page.goto('/');
+  const link = page.getByRole('link', { name: 'GitHub' });
+  await expect(link).toHaveAttribute(
+    'href',
+    'https://github.com/NAK110/doomday-countdown'
+  );
+  await expect(link).toHaveAttribute('target', '_blank');
+});
+
 test('shows the headline to chat previews', async ({ request }) => {
   const html = await (await request.get('/?t=1900000000&h=Sophy+30')).text();
   expect(html).toContain('<meta property="og:title" content="Sophy 30"');
