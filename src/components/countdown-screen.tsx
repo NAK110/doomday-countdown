@@ -47,7 +47,7 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
     countdown && now !== null ? Math.max(0, countdown.moment - now) : null;
   const atZero = secondsLeft === 0;
 
-  const [soundOn, setSoundOn] = useClockSound(secondsLeft);
+  const [soundOn, setSoundOn, unlockSound] = useClockSound(secondsLeft);
   const fullScreen = useFullScreen();
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -75,6 +75,7 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
   return (
     <main
       data-theme={countdown?.theme ?? 'green'}
+      onClick={unlockSound}
       className="relative flex min-h-dvh flex-col overflow-hidden"
     >
       {backdrop}

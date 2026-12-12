@@ -58,6 +58,18 @@ test('refuses a date in the past', async ({ page }) => {
   await expect(page.getByText('Pick a moment in the future.')).toBeVisible();
 });
 
+test('has sound on until it is turned off', async ({ page }) => {
+  await page.goto('/');
+  const sound = page.getByRole('button', { name: 'Sound' });
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  // * The heading has text only after hydration, and clicking it unblocks audio
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).not.toBeEmpty();
+  await heading.click();
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('every control fits on screen', async ({ page }) => {
   await page.goto('/');
   for (const name of ['Sound', 'Copy link', 'Create yours']) {
