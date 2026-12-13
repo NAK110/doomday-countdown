@@ -11,31 +11,34 @@ import {
   DrawerTrigger,
 } from '@ui-sdk/react/drawer';
 import { Toggle } from '@ui-sdk/react/toggle';
-import { CodeXml, Link2, Maximize, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  AppWindow,
+  CodeXml,
+  Link2,
+  Maximize,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { Clock } from '@/components/clock';
+import { CountdownFace } from '@/components/countdown-face';
 import { Editor } from '@/components/editor';
 import { StartDoors } from '@/components/start-doors';
 import { useClockSound } from '@/hooks/use-clock-sound';
 import { useFullScreen } from '@/hooks/use-full-screen';
 import { useNow } from '@/hooks/use-now';
 import { remember, useRemembered } from '@/hooks/use-remembered';
-import { fromQuery, toQuery, type Countdown } from '@/lib/countdown';
+import {
+  fromQuery,
+  newYear,
+  toEmbedCode,
+  toQuery,
+  type Countdown,
+} from '@/lib/countdown';
 import { remaining } from '@/lib/remaining';
 
 const REPOSITORY = 'https://github.com/NAK110/doomday-countdown';
-
-// * Looks a day back so the default shows its End Message all of 1 January before moving on a year
-function newYear(now: number): Countdown {
-  const year = new Date((now - 86400) * 1000).getFullYear() + 1;
-  return {
-    headline: 'New Year is coming',
-    endMessage: 'Happy New Year',
-    moment: new Date(year, 0, 1).getTime() / 1000,
-    theme: 'green',
-  };
-}
 
 export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
   const linked = fromQuery(new URLSearchParams(useSearchParams().toString()));
@@ -68,7 +71,12 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
   const covered = doors === 'waiting' || doors === 'closed';
   const fullScreen = useFullScreen();
   const [editing, setEditing] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copied, setCopied] = useState<{
+    kind: 'link' | 'embed';
+    query: string;
+  } | null>(null);
+  const hasCopied = (kind: 'link' | 'embed', query: string) =>
+    copied?.kind === kind && copied.query === query;
 
   const start = (next: Countdown) => {
     const query = toQuery(next);
@@ -81,10 +89,20 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
     const url = `${window.location.origin}${window.location.pathname}?${query}`;
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(query);
+      setCopied({ kind: 'link', query });
     } catch {
       // ? Clipboard blocked: putting the link in the address bar lets the person copy it
       window.history.replaceState(null, '', url);
+    }
+  };
+
+  const copyEmbed = async (query: string) => {
+    const code = toEmbedCode(window.location.origin, query);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied({ kind: 'embed', query });
+    } catch {
+      window.prompt('Copy the embed code', code);
     }
   };
 
@@ -120,12 +138,24 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
           <span className="max-sm:sr-only">Sound</span>
         </Toggle>
         {countdown && (
-          <Button onClick={() => copy(toQuery(countdown))}>
-            <Link2 aria-hidden />
-            <span className="max-sm:sr-only">
-              {copied === toQuery(countdown) ? 'Link copied' : 'Copy link'}
-            </span>
-          </Button>
+          <>
+            <Button onClick={() => copy(toQuery(countdown))}>
+              <Link2 aria-hidden />
+              <span className="max-sm:sr-only">
+                {hasCopied('link', toQuery(countdown))
+                  ? 'Link copied'
+                  : 'Copy link'}
+              </span>
+            </Button>
+            <Button onClick={() => copyEmbed(toQuery(countdown))}>
+              <AppWindow aria-hidden />
+              <span className="max-sm:sr-only">
+                {hasCopied('embed', toQuery(countdown))
+                  ? 'Embed code copied'
+                  : 'Copy embed code'}
+              </span>
+            </Button>
+          </>
         )}
         {fullScreen.supported && (
           <Button onClick={fullScreen.toggle}>
@@ -163,15 +193,7 @@ export function CountdownScreen({ backdrop }: { backdrop: ReactNode }) {
         )}
       </div>
 
-      <div
-        inert={covered}
-        className="glow relative mt-auto flex flex-col items-center gap-5 px-3 pb-[14vh] text-center sm:gap-7"
-      >
-        <h1 className="min-h-[1.3em] max-w-4xl text-[clamp(1.3rem,4vw,2.75rem)] leading-snug font-semibold tracking-[0.04em] text-balance break-words uppercase">
-          {text}
-        </h1>
-        <Clock left={left} />
-      </div>
+      <CountdownFace text={text} left={left} inert={covered} />
     </main>
   );
 }

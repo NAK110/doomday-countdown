@@ -66,6 +66,22 @@ export function fromQuery(params: URLSearchParams): Countdown | null {
   };
 }
 
+// * Looks a day back so the default shows its End Message all of 1 January before moving on a year
+export function newYear(now: number): Countdown {
+  const year = new Date((now - 86400) * 1000).getFullYear() + 1;
+  return {
+    headline: 'New Year is coming',
+    endMessage: 'Happy New Year',
+    moment: new Date(year, 0, 1).getTime() / 1000,
+    theme: 'green',
+  };
+}
+
+// * `allow="autoplay"` lets the frame tick where the visitor has already allowed sound on the host site
+export function toEmbedCode(origin: string, query: string) {
+  return `<iframe src="${origin}/embed?${query}" title="Countdown" allow="autoplay" style="width:100%;aspect-ratio:16/9;border:0"></iframe>`;
+}
+
 export function momentProblem(moment: number, now: number) {
   if (moment <= now) return 'past';
   const limit = new Date(now * 1000);

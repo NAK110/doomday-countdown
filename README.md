@@ -4,6 +4,21 @@ A dramatic countdown for any event. Set a Headline, a date and time, an End Mess
 
 The words used in the code are defined in `GLOSSARY.md`. Decisions are recorded in `docs/adr/`.
 
+## Embed it
+
+Press **Copy embed code** on any countdown and paste the result into your page:
+
+```html
+<iframe
+  src="https://doomday-countdown.vercel.app/embed?t=1900000000&h=Launch+day&c=red"
+  title="Countdown"
+  allow="autoplay"
+  style="width: 100%; aspect-ratio: 16/9; border: 0"
+></iframe>
+```
+
+The embed shows only the countdown. Browsers may block sound until the visitor clicks it, and another click turns the sound off.
+
 ## Tech stack
 
 | Area                   | Tools                                        |

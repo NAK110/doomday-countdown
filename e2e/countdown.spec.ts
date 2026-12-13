@@ -105,7 +105,12 @@ test('has sound on until it is turned off', async ({ page }) => {
 
 test('every control fits on screen', async ({ page }) => {
   await page.goto('/');
-  for (const name of ['Sound', 'Copy link', 'Create yours']) {
+  for (const name of [
+    'Sound',
+    'Copy link',
+    'Copy embed code',
+    'Create yours',
+  ]) {
     await expect(page.getByRole('button', { name })).toBeInViewport({
       ratio: 1,
     });

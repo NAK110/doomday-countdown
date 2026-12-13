@@ -12,6 +12,10 @@ _Avoid_: Timer, clock, event
 The address that holds one whole Countdown. Everyone who opens it sees that Countdown.
 _Avoid_: Share URL, short link
 
+**Embed**:
+A Countdown shown inside a page on another website, with its digits and sounds and no controls.
+_Avoid_: Widget, plugin
+
 **Moment**:
 The single instant a Countdown runs to. It is the same instant for every viewer, whatever their time zone.
 _Avoid_: Target date, deadline, due date
